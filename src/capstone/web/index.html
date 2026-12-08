@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queue Simulation Demo</title>
+  <link rel="stylesheet" href="../../../assets/docs.css">
+  <style>
+    .doc-main { max-width: 1200px; }
+    .site-nav { max-width: 1200px; }
+    .demo-header { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+    .demo-header p { color: var(--muted); }
+    .simulation-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: start; gap: 1rem; }
+    .simulation-sidebar { box-sizing: border-box; position: sticky; top: .6rem; align-self: start; width: 320px; max-height: calc(100vh - 1.2rem); overflow-y: auto; padding: .65rem; border: 1px solid var(--line); border-radius: .65rem; background: #f7faf9; }
+    .simulation-content { min-width: 0; }
+    .clock-dock { position: sticky; top: -.65rem; z-index: 2; margin: -.65rem -.65rem .6rem; padding: .65rem .65rem .35rem; background: #f7faf9; }
+    .simulation-clock { display: grid; justify-items: start; gap: .1rem; width: 100%; min-width: 0; padding: .55rem; border: 1px solid var(--line); border-radius: .55rem; background: #fbfdfd; box-shadow: 0 .25rem .7rem rgb(24 42 53 / 10%); text-align: left; transition: color .2s, background-color .2s, border-color .2s; }
+    .simulation-clock.overtime { border-color: #dc786b; background: #fff3f1; box-shadow: 0 .35rem 1rem rgb(180 35 24 / 16%); }
+    .clock-caption { color: var(--muted); font-size: .875rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .clock-time { color: var(--ink); font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .clock-date { color: var(--muted); font-size: .875rem; line-height: 1.3; }
+    .clock-status { margin-top: .2rem; padding: .12rem .45rem; border-radius: 999px; background: var(--soft); color: var(--accent-dark); font-size: .875rem; font-weight: 700; }
+    .clock-status.closed { background: #f3f4f4; color: var(--muted); }
+    .simulation-clock.overtime .clock-time, .simulation-clock.overtime .clock-caption { color: #a6291d; }
+    .clock-status.overtime { background: #a6291d; color: #fff; }
+    .controls-panel { margin: .6rem 0 0; padding: .55rem; border: 1px solid var(--line); border-radius: .55rem; background: #fbfdfd; }
+    .control-columns { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+    .control-group { min-width: 0; }
+    .control-group h2 { margin: 0 0 .4rem; font-size: .875rem; line-height: 1.3; }
+    .intake-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: .45rem; }
+    .intake-actions #add-walkin { grid-column: 1; justify-self: stretch; }
+    .booking-control { display: grid; min-width: 0; gap: .2rem; color: var(--muted); font-size: .875rem; font-weight: 700; }
+    .booking-control select { width: 100%; }
+    .intake-check { margin-top: .55rem; }
+    .playback-actions { display: grid; grid-template-columns: 1fr; align-items: center; gap: .4rem; }
+    .speed-control { display: grid; min-width: 0; gap: .15rem; color: var(--ink); font-size: .875rem; font-weight: 700; }
+    .speed-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem; }
+    .control-footer { display: grid; gap: .35rem; margin-top: .65rem; padding-top: .55rem; border-top: 1px solid var(--line); }
+    .control-footer-label { color: var(--muted); font-size: .875rem; }
+    .controls-panel button:disabled { cursor: not-allowed; opacity: .55; }
+    .window-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .5rem; margin: .6rem 0 0; padding: .65rem; border: 1px solid var(--line); border-radius: .55rem; background: #fbfdfd; }
+    .window-panel label { display: grid; min-width: 0; gap: .25rem; color: var(--muted); font-size: .875rem; font-weight: 700; line-height: 1.25; }
+    .window-panel label:nth-child(-n+2) { grid-column: 1 / -1; }
+    .window-panel input { box-sizing: border-box; width: 100%; min-width: 0; padding: .35rem; font-size: .875rem; }
+    .window-panel button { grid-column: 1 / -1; justify-self: stretch; min-height: 2.2rem; padding: .4rem; font-size: .875rem; }
+    .simulation-sidebar button, .simulation-sidebar select { width: 100%; min-width: 0; padding: .45rem; font-size: .875rem; line-height: 1.25; }
+    button, select, input { border: 1px solid #b9c9ce; border-radius: .45rem; padding: .55rem .7rem; background: #fff; color: var(--ink); font: inherit; }
+    button { cursor: pointer; font-weight: 700; }
+    button:hover { border-color: var(--accent); background: var(--soft); }
+    .primary { border-color: var(--accent); background: var(--accent); color: white; }
+    .primary:hover { background: var(--accent-dark); color: white; }
+    .check { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .5rem; color: var(--muted); font-size: .9rem; }
+    .check input { accent-color: var(--accent); }
+    input[type="range"] { width: 100%; height: 1.25rem; margin: 0; padding: 0; border: 0; accent-color: var(--accent); background: transparent; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; margin: 1.3rem 0; }
+    .metric { padding: .75rem .85rem; border: 1px solid var(--line); border-radius: .55rem; background: #fbfdfd; }
+    .metric strong { display: block; font-size: 1.35rem; }
+    .metric span { color: var(--muted); font-size: .875rem; }
+    .batch-panel { margin-top: .7rem; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: .55rem; background: #fbfdfd; }
+    .batch-panel strong, .batch-panel span { display: block; }
+    .batch-panel span { margin-top: .2rem; color: var(--muted); font-size: .88rem; }
+    .station-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: .8rem; }
+    .station { padding: .85rem; border: 1px solid var(--line); border-radius: .65rem; background: white; }
+    .station h3 { display: flex; justify-content: space-between; gap: .4rem; margin: 0 0 .65rem; font-size: 1rem; }
+    .station-count { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .18rem .45rem; color: var(--muted); font-size: .875rem; font-weight: 600; }
+    .station-stat { display: inline-flex; align-items: center; gap: .16rem; white-space: nowrap; }
+    .station-stat svg { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .assumption-note { margin: -.3rem 0 .5rem; color: #74500d; font-size: .875rem; }
+    .task-list { margin: 0; padding: 0; list-style: none; max-height: 300px; overflow-y: auto; }
+    .task-card { margin-top: .45rem; padding: .55rem .6rem; border-radius: .45rem; background: #f3f7f8; font-size: .875rem; }
+    .task-card.active { border: 1px solid #91ccc3; background: #eef9f7; }
+    .task-card small { display: block; margin-top: .12rem; color: var(--muted); font-size: .875rem; }
+    .empty { padding: .65rem; color: var(--muted); font-size: .875rem; }
+    .lower-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+    .data-panel { min-width: 0; }
+    .data-panel h2 { margin-top: 0; font-size: 1.3rem; }
+    .data-panel table { font-size: .875rem; }
+    .notice { margin: 1rem 0; padding: .7rem .85rem; border-radius: .5rem; background: var(--soft); color: var(--accent-dark); font-size: .9rem; }
+    .error { background: #fff0ed; color: #8f2e1d; }
+    @media (max-width: 900px) {
+      .simulation-layout { grid-template-columns: 1fr; }
+      .simulation-sidebar { position: static; width: auto; max-height: none; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1.2fr); align-items: start; gap: .65rem; overflow: visible; }
+      .clock-dock, .window-panel, .controls-panel { margin: 0; }
+    }
+    @media (max-width: 680px) {
+      .simulation-sidebar { grid-template-columns: 1fr; }
+      .demo-header { align-items: start; flex-direction: column; }
+      .simulation-clock { justify-items: start; text-align: left; }
+      .window-panel { grid-template-columns: minmax(0, 1fr); }
+      .window-panel label, .window-panel button { grid-column: 1; }
+      .window-panel button { justify-self: stretch; }
+      .control-columns { grid-template-columns: 1fr; }
+      .playback-actions { grid-template-columns: 1fr; }
+      .control-footer { flex-wrap: wrap; }
+      .control-footer-label { flex-basis: 100%; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="/TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="/TASK.html">Project brief</a>
+    <a href="/docs/capstone-proposal.html">Proposal</a>
+    <a href="/tasks/overview-plan.html">Work plan</a>
+  </div>
+</nav>
+<main class="doc-main">
+  <header class="demo-header">
+    <div>
+      <h1>Queue simulation</h1>
+  <p>APE workflow · synthetic visits · queue-aware task routing · supervisor-reviewed staff moves</p>
+    </div>
+  </header>
+  <div class="simulation-layout">
+  <aside class="simulation-sidebar" aria-label="Simulation configuration and clock">
+  <div class="clock-dock">
+    <div class="simulation-clock" id="simulation-clock" aria-live="polite" aria-label="Simulation clock">
+      <span class="clock-caption">Simulated time</span>
+      <time class="clock-time" id="clock-time">6:00 AM</time>
+      <span class="clock-date" id="clock-date">Monday, December 7, 2026</span>
+      <span class="clock-status" id="clock-status">Open</span>
+    </div>
+  </div>
+
+  <form class="window-panel" id="window-form">
+    <label for="start-at">Simulation start date and time<input id="start-at" type="datetime-local" value="2026-12-07T06:00" required></label>
+    <label for="end-date">Simulation end date<input id="end-date" type="date" value="2026-12-07" required></label>
+    <label for="opens-at">Operating hours start<input id="opens-at" type="time" value="06:00" required></label>
+    <label for="closes-at">Operating hours end<input id="closes-at" type="time" value="17:00" required></label>
+    <button class="primary" type="submit" title="Apply simulation window">Apply window</button>
+  </form>
+
+  <section class="controls-panel" aria-label="Simulation controls">
+    <div class="control-columns">
+      <div class="control-group">
+        <h2>Visitor intake</h2>
+        <div class="intake-actions">
+          <button class="primary" id="add-walkin" title="Add an APE walk-in">Add walk-in</button>
+          <label class="booking-control" for="booking-offset">Booking lead time
+            <select id="booking-offset" aria-label="Booking delay">
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+              <option value="120">2 hours</option>
+            </select>
+          </label>
+          <button id="book-visit" title="Book an APE visit for later">Book visit</button>
+        </div>
+        <label class="check intake-check"><input id="automatic-arrivals" type="checkbox"> Generate synthetic arrivals during the day</label>
+        <p class="small" id="arrival-flow-status" aria-live="polite">Off · visitors only arrive when added manually or booked.</p>
+        <p class="small">Estimated arrivals/hour: weekdays 3 from 6–7 a.m., 8 from 7–11 a.m., then 3–8; Saturdays 8–15 from 6 a.m.–noon and 6–10 from noon–5 p.m. The simulator samples arrivals minute by minute within each hourly range.</p>
+        <label class="check intake-check"><input id="samples-ready" type="checkbox" checked> Urine/stool samples ready</label>
+        <p class="small">When unchecked, each completed service gives a 50% readiness chance. Three consecutive failed checks make the samples ready for drop-off.</p>
+      </div>
+      <div class="control-group">
+        <h2>Simulation playback</h2>
+        <label class="booking-control" for="routing-policy">Queue policy
+          <select id="routing-policy" aria-label="Queue routing policy">
+            <option value="fifo">FIFO baseline</option>
+            <option value="queue_aware">Queue-aware orchestration</option>
+          </select>
+        </label>
+        <p class="small">Choose the policy before advancing the clock. FIFO follows workflow order and arrival order; queue-aware routing selects the least-pressured eligible station and ranks station work by wait, pressure, and downstream impact.</p>
+        <div class="playback-actions">
+          <button class="primary" id="toggle-play" type="button" aria-pressed="false">Start simulation</button>
+          <label class="speed-control" for="playback-speed">
+            <span class="speed-caption"><span>Playback speed</span><output id="speed-readout" for="playback-speed">1×</output></span>
+            <input id="playback-speed" type="range" min="1" max="10" step="1" value="1" aria-label="Simulation speed, simulated minutes per real-time second">
+            <span class="small" id="playback-interval">One simulated minute every 1 second.</span>
+          </label>
+        </div>
+        <label class="check intake-check"><input id="auto-approve-staff" type="checkbox"> Automatically approve eligible staff moves</label>
+        <p class="small">When enabled, the scheduler applies eligible recommendations as simulated time advances. Qualification, break, source coverage, and target queue checks still apply.</p>
+        <label class="check intake-check"><input id="ai-advisor-enabled" type="checkbox"> Use LiteLLM AI task advisor</label>
+        <p class="small">Optional. Calls the configured hosted model to rank eligible tasks and select among already-guarded staff-move proposals.</p>
+      </div>
+    </div>
+    <div class="control-footer">
+      <span class="control-footer-label">Quick controls</span>
+      <button id="sample-cohort" title="Add 5 sample APE walk-ins">Add 5 walk-ins</button>
+      <button id="reset" title="Reset simulation">Reset</button>
+    </div>
+  </section>
+  </aside>
+  <div class="simulation-content">
+  <p class="notice" id="notice" role="status" aria-live="polite">The scheduler selects the next eligible APE service by relative queue pressure, with seeded tie-breaking; Clinic consultation is last. Task ranking also weighs waiting time, queue pressure, and downstream impact. Staff moves remain recommendations until a supervisor approves them.</p>
+
+  <section class="metrics" aria-label="Simulation totals">
+    <div class="metric"><strong id="visit-count">0</strong><span>Visits in simulation</span></div>
+    <div class="metric"><strong id="waiting-count">0</strong><span>Tasks waiting</span></div>
+    <div class="metric"><strong id="service-count">0</strong><span>Tasks in service</span></div>
+    <div class="metric"><strong id="background-count">0</strong><span>Background processes</span></div>
+    <div class="metric"><strong id="results-count">0</strong><span>Awaiting results</span></div>
+    <div class="metric"><strong id="overtime-value">0 min</strong><span id="overtime-label">Overtime needed: 9 staff</span></div>
+    <div class="metric"><strong id="staff-working-count">0</strong><span>Staff working</span></div>
+  </section>
+  <section class="batch-panel" aria-live="polite">
+    <strong>Staff breaks</strong>
+    <ul id="staff-break-list" class="task-list"><li class="empty">Break schedule loads when the simulation starts.</li></ul>
+    <span>Each staff member has one randomized 60-minute break between 10 a.m. and 2 p.m. No more than one person in a station group is off at once; Radiology and Imaging share one three-person break group.</span>
+  </section>
+  <section class="batch-panel" aria-live="polite">
+    <strong>Staff move recommendations · supervisor approval required</strong>
+    <span>The orchestrator suggests a qualified move when a station queue is backed up and another station has spare coverage. It never moves staff without approval.</span>
+    <ul id="staff-move-list" class="task-list"><li class="empty">No staff moves recommended.</li></ul>
+  </section>
+  <section class="batch-panel" aria-live="polite">
+    <strong>AI advisor usage</strong>
+    <span id="ai-advisor-status">Off · deterministic scheduler active</span>
+    <span id="ai-advisor-usage">0 requests · 0 tokens</span>
+    <span class="small">Model ranking is advisory and bounded by the deterministic queue score. Invalid, unavailable, or late responses fall back to the local scheduler. Token counts are cumulative until the server restarts.</span>
+  </section>
+  <section class="batch-panel" aria-live="polite">
+    <strong>Run evaluation</strong>
+    <span id="evaluation-summary">No staffed tasks completed yet.</span>
+    <div id="station-wait-table"></div>
+    <span class="small">Wait time is measured from queue entry to service start. Compare policies using the same seed, arrival settings, and workflow; reset between runs.</span>
+  </section>
+  <section class="metric" aria-live="polite">
+    <strong>Estimated finish for current queue</strong>
+    <span id="finish-estimate">Calculating…</span>
+    <p class="small" id="finish-basis">Based on active visits, with no new arrivals; future bookings are excluded.</p>
+  </section>
+  <section class="batch-panel" aria-live="polite">
+    <strong>Specimen tray handoff</strong>
+    <span id="specimen-tray">Loading tray status…</span>
+    <span id="specimen-transit">The urine/stool tray holds 30 specimens. Staff pick it up hourly or when full, deliver it to the Lab in 1–3 minutes, and replace it immediately.</span>
+    <span>Blood drawn at extraction enters the blood analyzer batch and does not use this tray. Each blood sample includes CBC, Blood Glucose / Hemoglobin A1c, Lipid Panel, Kidney Function Tests, Liver Function Tests, Thyroid Tests, and Uric Acid. Model assumption: each APE visit contributes one urine and one stool specimen.</span>
+  </section>
+
+  <section class="batch-panel" aria-live="polite">
+    <strong>Batch analyzer machines</strong>
+    <div id="analyzer-grid" class="station-grid"></div>
+  </section>
+
+  <section class="batch-panel" aria-live="polite">
+    <strong>Background processing (no station occupancy)</strong>
+    <ul id="background-grid" class="task-list"><li class="empty">Loading background jobs…</li></ul>
+    <span>After staffed work finishes, the simulation clock stops even if these jobs remain pending. Background processing does not require station staff or add overtime.</span>
+  </section>
+
+  <section>
+    <h2>Station queues</h2>
+    <div class="station-grid" id="station-grid" aria-live="polite"></div>
+  </section>
+
+  <div class="lower-grid">
+    <section class="data-panel">
+      <h2>Visits and workflow status</h2>
+      <div id="visit-table"></div>
+    </section>
+    <section class="data-panel">
+      <h2>Upcoming bookings</h2>
+      <div id="booking-table"></div>
+    </section>
+  </div>
+  <p class="small">The simulation uses generated IDs and synthetic workflow data. It does not store patient identities or clinical results.</p>
+  </div>
+  </div>
+</main>
+</body>
+</html>

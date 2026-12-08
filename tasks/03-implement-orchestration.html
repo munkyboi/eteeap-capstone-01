@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/docs.css"><title>3. Implement Orchestration</title>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="../TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="../TASK.html">Project brief</a>
+    <a href="../docs/capstone-proposal.html">Proposal</a>
+    <a href="overview-plan.html">Work plan</a>
+  </div>
+</nav>
+<main class="doc-main"><h1>3. Implement Orchestration</h1><p class="back-link"><a href="overview-plan.html">← Back to overview plan</a></p><ul><li><input type="checkbox" checked> Load the 18-person synthetic staff matrix, including home stations and cross-station qualifications.</li><li><input type="checkbox" checked> Model one randomized 60-minute break per staff member between 10 a.m. and 2 p.m.; keep minimum coverage and allow no more than one person from a station group on break at once. Radiology and Imaging share one three-person break group.</li><li><input type="checkbox" checked> Rank queued tasks by waiting time, queue pressure, and downstream steps; show the deterministic score and explanation with each waiting task.</li><li><input type="checkbox" checked> Recommend qualified staff moves when a target station is backed up and the donor station has spare coverage; recheck qualifications, breaks, and minimum coverage before applying each move.</li><li><input type="checkbox" checked> Provide supervisor review by default, with an optional setting that automatically approves eligible staff-move recommendations as simulated time advances.</li><li><input type="checkbox" checked> Add an opt-in LiteLLM advisor that ranks only the supplied eligible task IDs and selects only prevalidated staff-move options. Validate structured output and fall back to the local scheduler on errors.</li><li><input type="checkbox"> Run a model-backed scenario after installing <code>requirements-ai.txt</code>, using Python 3.10 or newer, and configuring the provider API key in the server environment.</li></ul><p>The AI advisor is off by default. It uses only synthetic task and staffing metadata, reports provider token counts, and makes no network calls until enabled. The deterministic scheduler remains the fallback; model recommendations cannot bypass qualification, break, or coverage checks.</p></main></body></html>

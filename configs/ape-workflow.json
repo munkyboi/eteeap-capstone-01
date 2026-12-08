@@ -1,0 +1,216 @@
+{
+  "template_id": "ape-v1",
+  "variant": "ape",
+  "batch_handoff": {
+    "collect_step_id": "specimen_dropoff",
+    "release_step_id": "specimen_lab",
+    "capacity": 30,
+    "analyzer_capacity": 10,
+    "items_per_collection": 2,
+    "transport_minimum_minutes": 1,
+    "transport_maximum_minutes": 3,
+    "processing_minimum_minutes": 90,
+    "processing_maximum_minutes": 120,
+    "pickup_interval_minutes": 60
+  },
+  "blood_batch_processor": {
+    "processor_id": "blood_analyzer",
+    "collect_step_id": "blood_extraction",
+    "release_step_id": "cbc_lab",
+    "capacity": 20,
+    "items_per_collection": 1,
+    "processing_minimum_minutes": 90,
+    "processing_maximum_minutes": 120
+  },
+  "steps": [
+    {
+      "step_id": "registration",
+      "label": "Reception registration",
+      "station_id": "reception",
+      "minimum_minutes": 3,
+      "maximum_minutes": 10,
+      "depends_on": []
+    },
+    {
+      "step_id": "registration_processing",
+      "label": "Registration background processing before payment call",
+      "station_id": "reception",
+      "minimum_minutes": 5,
+      "maximum_minutes": 30,
+      "depends_on": [
+        "registration"
+      ],
+      "background_only": true
+    },
+    {
+      "step_id": "payment",
+      "label": "Cashier payment",
+      "station_id": "cashier",
+      "minimum_minutes": 3,
+      "maximum_minutes": 5,
+      "depends_on": [
+        "registration_processing"
+      ]
+    },
+    {
+      "step_id": "vitals",
+      "label": "Vitals and basic measurements",
+      "station_id": "vitals",
+      "minimum_minutes": 5,
+      "maximum_minutes": 10,
+      "depends_on": [
+        "payment"
+      ]
+    },
+    {
+      "step_id": "vitals_processing",
+      "label": "Vitals and physical exam background processing",
+      "station_id": "vitals",
+      "minimum_minutes": 5,
+      "maximum_minutes": 15,
+      "depends_on": [
+        "vitals"
+      ],
+      "background_only": true,
+      "service_time_assumption": "Runs in the background after the vitals / physical exam station visit; it does not occupy station staff, require overtime, or delay the last doctor consultation."
+    },
+    {
+      "step_id": "blood_extraction",
+      "label": "Blood extraction",
+      "station_id": "blood_extraction",
+      "minimum_minutes": 5,
+      "maximum_minutes": 10,
+      "depends_on": [
+        "payment"
+      ]
+    },
+    {
+      "step_id": "cbc_lab",
+      "label": "Blood test panel processing: CBC, Blood Glucose / Hemoglobin A1c, Lipid Panel, Kidney Function Tests, Liver Function Tests, Thyroid Tests, and Uric Acid",
+      "station_id": "lab",
+      "minimum_minutes": 90,
+      "maximum_minutes": 120,
+      "depends_on": [
+        "blood_extraction"
+      ],
+      "background_only": true,
+      "service_time_assumption": "One blood sample per visit; the analyzer runs batches of up to 20 samples in 90\u2013120 background minutes. Background processing does not require overtime staffing."
+    },
+    {
+      "step_id": "specimen_dropoff",
+      "label": "Urine and stool drop-off to tray",
+      "station_id": "specimen_dropoff",
+      "minimum_minutes": 1,
+      "maximum_minutes": 1,
+      "depends_on": [
+        "payment"
+      ],
+      "requires_material_ready": true,
+      "service_time_assumption": "Drop-off takes less than one minute; represented as one minute because the simulation clock has one-minute resolution. When samples are not ready at arrival, each completed staffed service gives a 50% readiness chance. Three consecutive failed checks make the samples ready for drop-off."
+    },
+    {
+      "step_id": "specimen_lab",
+      "label": "Urinalysis and fecalysis batch processing",
+      "station_id": "lab",
+      "minimum_minutes": 90,
+      "maximum_minutes": 120,
+      "depends_on": [
+        "specimen_dropoff"
+      ],
+      "requires_material_ready": true,
+      "background_only": true,
+      "service_time_assumption": "The tray is picked up every 60 minutes regardless of fill level, immediately when full, and at closing if partially filled. It is transported to the Lab in 1\u20133 minutes, then processed by the analyzer in batches of up to 10 specimens, each taking 90\u2013120 background minutes. Lab staff capacity is not occupied and background processing does not require overtime."
+    },
+    {
+      "step_id": "chest_xray",
+      "label": "Chest X-ray",
+      "station_id": "radiology",
+      "minimum_minutes": 5,
+      "maximum_minutes": 10,
+      "depends_on": [
+        "payment"
+      ]
+    },
+    {
+      "step_id": "chest_xray_processing",
+      "label": "Chest X-ray background processing",
+      "station_id": "radiology",
+      "minimum_minutes": 90,
+      "maximum_minutes": 180,
+      "depends_on": [
+        "chest_xray"
+      ],
+      "background_only": true
+    },
+    {
+      "step_id": "ecg",
+      "label": "ECG",
+      "station_id": "imaging_ecg",
+      "minimum_minutes": 5,
+      "maximum_minutes": 10,
+      "depends_on": [
+        "payment"
+      ]
+    },
+    {
+      "step_id": "ecg_processing",
+      "label": "ECG background processing",
+      "station_id": "imaging_ecg",
+      "minimum_minutes": 30,
+      "maximum_minutes": 60,
+      "depends_on": [
+        "ecg"
+      ],
+      "background_only": true
+    },
+    {
+      "step_id": "whole_abdomen_ultrasound",
+      "label": "Whole abdomen ultrasound",
+      "station_id": "imaging_ultrasound",
+      "minimum_minutes": 5,
+      "maximum_minutes": 10,
+      "depends_on": [
+        "payment"
+      ]
+    },
+    {
+      "step_id": "ultrasound_processing",
+      "label": "Ultrasound background processing",
+      "station_id": "imaging_ultrasound",
+      "minimum_minutes": 90,
+      "maximum_minutes": 180,
+      "depends_on": [
+        "whole_abdomen_ultrasound"
+      ],
+      "background_only": true
+    },
+    {
+      "step_id": "clinic_consultation",
+      "label": "Doctor consultation",
+      "station_id": "clinic",
+      "minimum_minutes": 5,
+      "maximum_minutes": 10,
+      "depends_on": [
+        "registration",
+        "payment",
+        "vitals",
+        "blood_extraction",
+        "specimen_dropoff",
+        "chest_xray",
+        "ecg",
+        "whole_abdomen_ultrasound"
+      ]
+    },
+    {
+      "step_id": "consultation_processing",
+      "label": "Consultation background processing",
+      "station_id": "clinic",
+      "minimum_minutes": 10,
+      "maximum_minutes": 15,
+      "depends_on": [
+        "clinic_consultation"
+      ],
+      "background_only": true
+    }
+  ]
+}

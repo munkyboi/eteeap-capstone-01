@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/docs.css">
+  <title>1. Define the Workflow</title>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="../TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="../TASK.html">Project brief</a>
+    <a href="../docs/capstone-proposal.html">Proposal</a>
+    <a href="overview-plan.html">Work plan</a>
+  </div>
+</nav>
+
+  <main class="doc-main">
+    <h1>1. Define the Workflow</h1>
+    <p class="back-link"><a href="overview-plan.html">← Back to overview plan</a></p>
+
+    <h2>Selected scenario</h2>
+    <p>An Annual Physical Exam (APE) visit at an anonymized medical laboratory in Cebu. The first simulation will cover APE only. This workflow is based on the project owner's described experience and should not be treated as a verified statement of the laboratory's official procedure.</p>
+
+    <h2>Initial APE workflow</h2>
+    <ol>
+      <li>A staff member provides a paper request form for the visitor to complete.</li>
+      <li>The visitor queues at reception.</li>
+      <li>Reception processes the APE request.</li>
+      <li>Reception provides a priority number for cashier payment.</li>
+      <li>The cashier calls the number and processes payment.</li>
+      <li>After payment, the cashier provides one priority number used across all APE tests and the list of services to complete.</li>
+      <li>After payment, the visitor completes the required APE services in any order. Vitals and basic measurements (such as blood pressure, height, weight, or eyesight checks) remain a service at the vitals / physical exam station, but are not a prerequisite for the other services:
+        <ul>
+          <li>Urine and stool samples may be collected at home and then dropped off at the facility. Their combined tray holds 30 specimens; when full, staff deliver it to the Lab for batch processing in 1–3 minutes, and an empty replacement tray is available immediately. If collection happens at home, model it as outside the facility workflow; model sample readiness and facility drop-off as the in-facility work.</li>
+          <li>Blood extraction when required for ordered tests, followed by direct routing of the blood sample to the Lab for CBC processing. It does not go through the urine/stool specimen tray.</li>
+          <li>Complete Blood Count (CBC) at the Lab.</li>
+          <li>Chest X-ray at Radiology.</li>
+          <li>ECG and whole abdomen ultrasound at Imaging and Cardio Diagnostics.</li>
+        </ul>
+      </li>
+      <li>After all other required APE services are complete, the visitor has a doctor's general consultation at the Clinic. This is the final service step.</li>
+      <li>APE results are available after 1–2 business days. No result notification is sent.</li>
+      <li>The visitor returns to reception to collect results. They may need to fill in a form again and queue; confirm this detail.</li>
+    </ol>
+
+    <h2>Orchestration model</h2>
+    <ol>
+      <li>Model reception and cashier as separate queues before test work begins.</li>
+      <li>After payment, use one ticket number across the APE services.</li>
+      <li>After payment, make all required APE service tasks eligible independently, including vitals / physical exam. Vitals are not a prerequisite for other services; make the Clinic consultation eligible last after the other required staffed services are complete.</li>
+      <li>Keep a visitor in one physical station queue at a time. Select the next eligible service using relative station queue pressure, with seeded random tie-breaking so the workflow is not locked to a template order.</li>
+      <li>After vitals / physical exam is completed, run its 5–15 minute process in the background without occupying staff, requiring overtime, or blocking the Clinic consultation.</li>
+      <li>Route blood-extraction samples directly to the Lab. Put urine/stool drop-offs in the 30-specimen tray; deliver full trays to the Lab and make an empty replacement available immediately. Release each batch's Lab-processing tasks after its 1–3 minute transfer.</li>
+      <li>Make the Clinic consultation eligible only after every other required APE service is complete.</li>
+      <li>After service completion, set results to pending for 1–2 business days. The visitor initiates the return and collects results at reception; do not send a notification.</li>
+    </ol>
+
+    <h2>Details to establish for simulation</h2>
+    <ul>
+      <li><strong>Initial APE arrival profile:</strong> the facility operates Monday–Saturday, 6 a.m.–5 p.m.; arrivals are mostly walk-in. On weekdays, estimate 3 APE visitors/hour from 6–7 a.m., about 8/hour from 7–11 a.m., and 3–8/hour from 11 a.m.–5 p.m. On Saturdays, estimate 8–15 visitors/hour from 6 a.m.–12 p.m. and 6–10/hour from 12 p.m.–5 p.m. Treat these as initial scenario inputs, not measured records; the simulator samples the hourly rate within each band and generates arrivals minute by minute.</li>
+      <li><strong>Estimated staff capacity by staffed station:</strong> reception / registration 2; cashier 2; blood extraction 2; Lab 4; X-ray 1; imaging and cardio diagnostics 1; clinics 2; vitals / physical exam 2. These are scenario inputs provided by the project owner, not verified official staffing counts. Specimen drop-off is constrained by tray space, not a provisional staff-count assumption.</li>
+      <li><strong>Estimated service time per visit:</strong> reception registration 3–10 minutes; cashier payment 3–5 minutes; vitals / physical exam station visit 5–10 minutes; vitals background process 5–15 minutes; blood extraction 5–10 minutes; specimen drop-off under 1 minute (rounded up to 1 simulation minute); Lab 15–40 minutes depending on routed work; X-ray 5–10 minutes; Imaging / Cardio Diagnostics 10–15 minutes; Clinic 10–15 minutes. Treat staffed service durations separately from background processing and queue waits.</li>
+      <li><strong>Specimen drop-off:</strong> urine and stool may be collected at home and brought to the facility. They share a 30-specimen tray; staff deliver the full tray to the Lab in 1–3 minutes and an empty tray is available immediately. If a sample is not ready when needed, model a provisional 10–30 minute sample-readiness delay before drop-off. At closing, send any partial tray so pending Lab work can finish in overtime.</li>
+      <li><strong>Staffing assumption:</strong> staff are scheduled from 6 a.m.–5 p.m. and each takes two staggered 1-hour breaks; the facility does not close for lunch. Keep at least one staff member available at every station during breaks. Model staff as temporarily unavailable while on break and allow cross-station coverage through an explicit, configurable skill matrix.</li>
+      <li>Confirm whether the results-return visit requires a new form; results are collected at reception.</li>
+      <li><strong>Future workflow variants:</strong> dengue testing and à-la-carte orders are documented as possible extensions but are outside the first APE-only simulation. For à-la-carte visits, create tasks only for selected services.</li>
+      <li><strong>General specimen routing for future workflows:</strong> pap smears, throat swabs, wound cultures, and blood-extraction samples route directly to the Lab. Urine/stool drop-offs use the specimen tray and are batch-transferred when full or partially at closing. Model each collection or staging step and its Lab-processing dependency explicitly.</li>
+    </ul>
+
+    <p>Use synthetic data in the prototype. Do not enter patient names, identifiers, or real test results.</p>
+  </main>
+</body>
+</html>

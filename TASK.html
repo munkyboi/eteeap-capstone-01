@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="assets/docs.css">
+  <title>Capstone Project Task</title>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="TASK.html" aria-current="page">Project brief</a>
+    <a href="docs/capstone-proposal.html">Proposal</a>
+    <a href="tasks/overview-plan.html">Work plan</a>
+  </div>
+</nav>
+
+  <main class="doc-main">
+    <h1>Task: Build a Lean AI Queue Orchestration Prototype</h1>
+    <h2>Goal</h2>
+    <p>Develop a lean, configurable program for multi-step business workflows and use it to evaluate an agentic queue orchestration policy. The initial sample workflow is a synthetic multi-station Annual Physical Exam (APE) scenario. The capstone focuses on reusable orchestration decisions, not on building a full business application or a new inference engine.</p>
+    <h2>Planning Reference</h2>
+    <p>See <a href="tasks/overview-plan.html">the editable overview plan</a> to work through the project in five steps. Each step is listed in its own file.</p>
+    <p>Read the <a href="docs/capstone-proposal.html">capstone proposal draft</a>.</p>
+    <h2>Scope</h2>
+    <ul>
+      <li>Define a reusable workflow model for stations or roles, task types, service times, and dependencies; use APE as the first sample case.</li>
+      <li>Support basic task intake, booking into a station or time slot, queue display, and workflow status tracking.</li>
+      <li>Implement an orchestration policy that considers urgency, waiting time, station eligibility, and queue pressure when recommending the next task to dispatch.</li>
+      <li>Include aging to reduce starvation of lower-priority work.</li>
+      <li>Generate explainable recommendations to reassign available, qualified staff to busier counters; require supervisor approval in the prototype.</li>
+      <li>Simulate normal and peak workloads using synthetic data.</li>
+      <li>Compare the orchestration policy with FIFO and fixed-priority baselines.</li>
+    </ul>
+    <h2>Evaluation Measures</h2>
+    <ul>
+      <li>Waiting time</li><li>SLA misses</li><li>Throughput</li><li>Station utilization</li><li>Frequency and impact of staffing recommendations</li>
+    </ul>
+    <h2>Constraints</h2>
+    <ul>
+      <li>Keep the program lean and focused on evaluating orchestration.</li>
+      <li>Use synthetic or de-identified data; do not send patient identifiers or clinical results to an AI model.</li>
+      <li>Treat AI output as operational assistance only. Do not use it to interpret results, make clinical decisions, or release results.</li>
+      <li>Enforce station requirements and staff qualifications as explicit system rules.</li>
+      <li>Redis and LiteLLM are optional; begin with the simplest implementation that supports the evaluation.</li>
+    </ul>
+    <h2>Completion Criteria</h2>
+    <ul>
+      <li>A runnable prototype demonstrates task intake/booking, station queues, task state transitions, and orchestration recommendations.</li>
+      <li>The prototype can run reproducible normal and peak-load simulations.</li>
+      <li>Results compare the proposed policy against FIFO and fixed-priority baselines on the listed measures.</li>
+      <li>The design and results are documented for the capstone presentation.</li>
+    </ul>
+  </main>
+</body>
+</html>

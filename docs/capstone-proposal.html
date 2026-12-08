@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/docs.css">
+  <meta name="description" content="Draft capstone proposal for a configurable agentic queue orchestration prototype for multi-step business workflows, evaluated with a medical laboratory APE example.">
+  <title>Capstone Proposal: Agentic Queue Orchestration</title>
+  <style>
+    p, li { max-width: 76ch; }
+    .dek { max-width: 70ch; color: var(--muted); font-size: 1.15rem; }
+    .callout { margin: 1.5rem 0; padding: 1rem 1.25rem; background: var(--soft); }
+    .caution { background: var(--warn); }
+    figcaption { margin-top: .6rem; color: var(--muted); font-size: .9rem; }
+    .conceptual-diagram { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+    .wireframe { border: 1px solid #75888e; }
+    .wf-head { padding: .8rem 1rem; background: #e7eeef; font-weight: 700; }
+    .wf-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; padding: 1rem; }
+    .wf-panel { min-height: 8rem; padding: .8rem; border: 1px solid var(--line); }
+    .wf-panel h3 { margin-top: 0; }
+    .wf-row { padding: .4rem 0; border-top: 1px solid var(--line); }
+    .wf-action { margin-top: .6rem; padding: .5rem; background: var(--soft); }
+    @media (max-width: 700px) { .wf-body { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="../TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="../TASK.html">Project brief</a>
+    <a href="capstone-proposal.html" aria-current="page">Proposal</a>
+    <a href="../tasks/overview-plan.html">Work plan</a>
+  </div>
+</nav>
+
+<main class="doc-main">
+  <header>
+    <h1>A Multilevel, Multidimensional Queue with Agentic AI Orchestration</h1>
+    <p class="back-link"><a href="../TASK.html">← Back to project task</a> · <a href="../tasks/overview-plan.html">Overview plan</a></p>
+    <p class="small">Working draft for adviser review</p>
+    <p class="dek">A lean, simulation-based prototype for coordinating bookings, task dependencies, queues, and staff coverage across multi-step business workflows. A medical laboratory APE visit provides the first example for evaluation.</p>
+  </header>
+
+  
+  <nav aria-label="Proposal sections">
+    <h2>Proposal structure</h2>
+    <ol>
+      <li><a href="#introduction">Research for case studies and introduction</a></li>
+      <li><a href="#objectives">Project objectives</a></li>
+      <li><a href="#conceptual-diagram">Conceptual diagram</a></li>
+      <li><a href="#tools">Tools and requirements</a></li>
+      <li><a href="#wireframe">Wireframe</a></li>
+    </ol>
+  </nav>
+<section>
+    <h2>Project summary</h2>
+    <p>This project proposes a configurable queueing and booking prototype centered on an agentic orchestration layer for multi-step business workflows. It will represent work items, stations or roles, dependencies, service effort, resource availability, and operating constraints, then recommend what work to route and when to rebalance eligible staff. The first evaluation will use an Annual Physical Exam (APE) visit at an anonymized Cebu medical laboratory as a concrete sample workflow, based on the project owner's described experience. The study will compare the orchestration policy with FIFO and fixed-priority baselines.</p>
+    <p>The prototype is a lean simulation and demonstration program, not a production laboratory information system, general-purpose business application, clinical decision-support tool, or new model inference engine. Workflow definitions and test data will be synthetic; no patient identifiers or real results will be used.</p>
+  </section>
+
+<section>
+    <h2 id="introduction">1. Research for case studies and introduction</h2>
+    <p><strong>Problem and motivation.</strong> Many service businesses deliver work through multiple counters, departments, or teams. A customer request may need several steps, each with its own capacity, service time, skill requirements, and dependencies. Fixed routing rules and separate queues can leave one station overloaded while qualified capacity sits elsewhere, especially when arrivals fluctuate or staff take breaks. An orchestration layer that considers the whole workflow could improve how work is dispatched and how available resources are used. The APE visit is one concrete example of this wider coordination problem.</p>
+    <p><strong>Existing solutions.</strong> The three public pages describe established queue-management features. <a href="https://www.onewayqueue.ph/">OneWayQueue</a> advertises QR check-in, WhatsApp or email queue notifications, support for multiple departments and counters, and reports such as average wait and no-shows. <a href="https://advanceitservices.ph/products/queuing-system">Advance IT Services</a>, a Cebu provider, lists ticket dispensing, LED/TV displays, voice calls, multi-service queues, waiting-time analytics, and feedback capture, with installation, integration, and support. <a href="https://www.hashmicro.com/ph/blog/queue-management-system/">HashMicro's queue-management guide</a> describes ticketing, real-time displays and notifications, staff-side calling/routing/transfers, and post-service reporting. This page is an explainer about queue systems, rather than an independent product evaluation. As adjacent agentic-process work, Camunda's <a href="https://camunda.com/blog/2025/03/essential-agentic-patterns-ai-agents-bpmn/">BPMN article on AI-agent patterns</a> illustrates visible agent decision points, post-decision checks and compensation, business-rule guardrails, and human escalation in a diagnosis workflow. It is a vendor-authored process-orchestration example, not a queue-management product evaluation. Together, these sources show established queue functions and related process-orchestration patterns.</p>
+    <p><strong>Gap in the selected existing solutions.</strong> The three selected queue-management solutions provide functions such as ticketing, counter routing, notifications, and reporting. The project owner confirms that these products do not include agentic AI orchestration. Camunda's article offers related process-orchestration patterns, but it does not evaluate live multi-station queue routing or staffing outcomes. The identified gap is <em>smarter queue automation</em>: adapting governed agent decisions to queue age, task dependencies, service effort, material readiness, station workload, staff qualifications, breaks, and minimum coverage—and evaluating their operational impact against scheduling baselines. This project will design and evaluate that capability using a synthetic APE workflow with sample readiness, staggered breaks, and ordered steps.</p>
+    <p><strong>Proposed solution.</strong> The project will build a lean local program with an agentic orchestration layer. The orchestrator will maintain a structured state for the work it manages: task type, required station or role, prerequisites, readiness, estimated service time, and staffing constraints. For the first evaluation, that state will describe the APE workflow. The agent will use it to monitor queue age and station load, select eligible work, and recommend feasible staff coverage. Deterministic guardrails will validate its recommendations before the simulation applies them. Keeping this task-state model separate from the scheduling policy will make the orchestrator easier to adapt to other workflows later.</p>
+    <p><strong>Contribution and SDG alignment.</strong> The project will contribute a reusable orchestration design for multi-step business workflows and a reproducible evaluation using an APE workflow as its first case. Its broader relevance is to service operations where work crosses stations and resource constraints change over time. The APE case connects the study to SDG 3, especially target 3.8 on access to quality essential health services and target 3.c on health-workforce development. The study measures synthetic operational outcomes only; it will not claim improved clinical outcomes or validate performance across all business sectors. <a href="https://unstats.un.org/sdgs/metadata/?Goal=3&amp;Target=3.8">UN SDG target 3.8</a>; <a href="https://www.un.org/sustainabledevelopment/health/">UN SDG 3 targets, including 3.c</a>.</p>
+  </section>
+
+<section>
+    <h2 id="objectives">2. Project objectives</h2>
+    <h3>General objective</h3>
+    <p>To design a configurable agentic queue orchestration prototype for multi-step business workflows and evaluate it with a synthetic APE case study.</p>
+    <h3>Specific objectives</h3>
+    <ol>
+      <li>Implement the orchestrator's task-state model for the APE case, including each task's required station, prerequisites, readiness, estimated service time, and staffing constraints.</li>
+      <li>Develop an orchestration agent that selects eligible work and recommends qualified staff coverage while enforcing workflow, break, and minimum-coverage constraints.</li>
+      <li>Compare the agentic policy with FIFO, fixed-priority, and queue-aware non-AI scheduling using waiting time, workflow completion time, throughput, utilization, backlog, and constraint violations across synthetic workload scenarios.</li>
+    </ol>
+  </section>
+
+<section>
+    <h2 id="conceptual-diagram">3. Conceptual diagram</h2>
+    <figure>
+      <img class="conceptual-diagram" src="assets/agentic-queue-orchestration-diagram.png" width="1672" height="941" alt="Conceptual diagram of a five-stage APE workflow: registration and payment, vitals first, required services in any order, doctor consultation last, and results pickup after one to two business days. Blood samples from extraction route directly to CBC processing in the Lab. Urine and stool drop-offs go into a tray that is sent to the Lab only when full. The queue orchestrator observes queue and staffing conditions, recommends task routing or a staff move, validates constraints, and updates state from completion feedback. Staff moves require supervisor approval; simulation results include wait time, completion time, throughput, utilization, and constraint violations." loading="lazy">
+      <figcaption>Conceptual view of the APE sample workflow and the queue orchestration loop. Staff-move recommendations require approval; the simulation measures waiting time, completion time, throughput, utilization, overtime, and constraint violations.</figcaption>
+    </figure>
+    <p><strong>Specimen-routing distinction:</strong> blood samples from extraction go directly to the Lab for CBC processing. Only urine and stool drop-offs use the 30-specimen tray; when full, staff deliver it to the Lab in 1–3 minutes and an empty replacement is available immediately. Drop-off is under a minute and is rounded to one minute at the simulation's time resolution.</p>
+    <p><a href="queue-orchestration-animation.html">View an abstract animated example of the queue orchestration loop.</a></p>
+  </section>
+
+<section>
+    <h2 id="tools">4. Tools, platforms, language, hardware, and requirements</h2>
+    <table>
+      <thead><tr><th>Area</th><th>Proposed choice</th></tr></thead>
+      <tbody>
+        <tr><td>Language and orchestration</td><td>Python 3.9 standard library for the lean simulation and local demonstration server; asyncio remains an option for the Task 3 orchestration loop.</td></tr>
+        <tr><td>Queue state</td><td>Start with in-memory queues and task state. Add Redis via Docker only if persistence or concurrency experiments require it.</td></tr>
+        <tr><td>Structured data</td><td>Standard-library dataclasses and enums for core simulation state; Pydantic may validate structured model/API proposals if a hosted model is used.</td></tr>
+        <tr><td>AI model access</td><td>Optional LiteLLM client to a hosted model for structured task classification or action proposals. Do not self-host LiteLLM or a model in the initial version.</td></tr>
+        <tr><td>Interface</td><td>Minimal local queue and booking view for demonstration; the research work remains the orchestration and simulation.</td></tr>
+        <tr><td>Data</td><td>Synthetic workflow arrivals, service durations, breaks, and staff-skill assumptions. The initial sample data represents APE; it contains no patient identifiers or clinical results.</td></tr>
+        <tr><td>Hardware</td><td>Developer laptop; no GPU required for simulation. Internet is needed only if using a hosted model API.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+<section>
+    <h2 id="wireframe">5. Wireframe</h2>
+    <p class="small">Illustrative layout only. It shows the minimum view needed to observe queue state and review an orchestration recommendation.</p>
+    <div class="wireframe" aria-label="Static wireframe for a local business-workflow queue orchestration dashboard">
+      <div class="wf-head">Business Workflow Orchestration <span class="small">Sample workflow: APE · Simulation time: 9:20 a.m.</span></div>
+      <div class="wf-body">
+        <section class="wf-panel">
+          <h3>Ready and waiting tasks</h3>
+          <div class="wf-row">Visit A · Vitals · waiting 6 min</div>
+          <div class="wf-row">Visit B · Specimen drop-off · sample ready</div>
+          <div class="wf-row">Visit C · Lab · waiting 18 min</div>
+          <div class="wf-row">Visit D · Imaging · waiting 11 min</div>
+        </section>
+        <section class="wf-panel">
+          <h3>Station coverage</h3>
+          <div class="wf-row">Reception / Registration · 2 staff</div>
+          <div class="wf-row">Lab · 4 staff</div>
+          <div class="wf-row">Imaging / Cardio Diagnostics · 1 staff</div>
+          <div class="wf-row">Minimum coverage · at least 1 per station</div>
+        </section>
+        <section class="wf-panel">
+          <h3>Orchestration recommendation</h3>
+          <p>Illustrative: offer a qualified staff member to Imaging while preserving minimum coverage at the source station.</p>
+          <div class="wf-action">Reason: eligible queue is growing; proposed staff member is available and qualified.</div>
+          <p>[Approve move] &nbsp; [Dismiss]</p>
+        </section>
+        <section class="wf-panel">
+          <h3>Simulation metrics</h3>
+          <div class="wf-row">Wait by station · Visit completion time</div>
+          <div class="wf-row">Staff utilization · End-of-day backlog</div>
+          <div class="wf-row">Coverage and dependency violations</div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+<section>
+    <h2>Problem statement and research questions</h2>
+    <p>The project asks how an agentic orchestrator can coordinate work across stations, teams, and dependencies under changing demand and resource constraints. The APE workflow is the initial evaluation case.</p>
+    <ol>
+      <li>How does the agentic orchestration policy affect task waiting and workflow completion time compared with FIFO, fixed-priority, and queue-aware non-AI scheduling in the APE sample case?</li>
+      <li>Can queue-aware staff-coverage recommendations reduce simulated bottlenecks while preserving dependencies, breaks, skill eligibility, and minimum station coverage?</li>
+      <li>How sensitive are the results to changes in arrivals, service times, and resource availability?</li>
+    </ol>
+  </section>
+
+<section>
+    <h2>Scope and boundaries</h2>
+    <ul>
+      <li><strong>General design scope:</strong> workflow templates can describe multi-step business processes with configurable tasks, stations or roles, dependencies, and resource constraints. The initial evaluation uses APE as one sample workflow; it does not establish performance for every business sector.</li>
+      <li><strong>APE sample sequence:</strong> paper form and reception, cashier payment, one number across APE services, vitals first, remaining services in any order, and doctor consultation last after the other required services.</li>
+      <li><strong>Closing and overtime:</strong> stop new arrivals at closing. If tasks remain, allow services already in progress to finish and limit new station dispatches to half the staffing at each station, rounded up, until all pending work finishes. Send a partially filled urine/stool tray at closing so its Lab tasks can complete; report overtime minutes and mark the simulated clock red while overtime is active.</li>
+      <li><strong>Specimens:</strong> urine and stool may be collected at home and dropped off at the facility. If a sample is not ready when required, the simulation will use a provisional 10–30 minute readiness delay.</li>
+      <li><strong>Results:</strong> results are pending for 1–2 business days, with no notification; the visitor returns to reception to collect them.</li>
+      <li><strong>Safety boundary:</strong> the system will not interpret tests, change clinical priority, recommend diagnoses, or release results. All patient data will be synthetic.</li>
+      <li><strong>Operational boundary:</strong> no production deployment, live LIS integration, or autonomous real-world staff assignment is included.</li>
+    </ul>
+  </section>
+
+<section>
+    <h2>Agentic orchestration design</h2>
+    <h3>Queue levels and task dimensions</h3>
+    <p>The proposed tiers are operational lanes, not clinical priority classes. A task also carries independent dimensions that the scheduler uses to decide eligibility and order.</p>
+    <table>
+      <thead><tr><th>Queue level</th><th>Configurable meaning in a business workflow</th></tr></thead>
+      <tbody>
+        <tr><td>Tier 0</td><td>Immediate customer-facing intake or payment work.</td></tr>
+        <tr><td>Tier 1</td><td>Tasks that are ready at an eligible station or team.</td></tr>
+        <tr><td>Tier 2</td><td>Work waiting for a required material, handoff, or other dependency; dispatch only when eligible.</td></tr>
+        <tr><td>Tier 3</td><td>Blocked or incomplete work requiring staff review before it can proceed.</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Task dimensions:</strong> workflow stage, required station or role, dependency state, queue age, estimated service duration, material or data readiness, resource qualification, current workload, configured waiting-time target, and workflow-specific risk or compliance flags. In the APE example, the agent will not interpret clinical information or assign clinical urgency.</p>
+    <table>
+      <thead><tr><th>Component</th><th>Role in the prototype</th></tr></thead>
+      <tbody>
+        <tr><td>Task triage</td><td>Turns a request defined by a workflow template into tasks, marks dependencies, and records estimated effort and readiness.</td></tr>
+        <tr><td>Dynamic scheduler</td><td>Chooses among eligible tasks using queue age, service effort, station load, and configured wait targets; aging can prevent a task from waiting indefinitely.</td></tr>
+        <tr><td>Staffing recommender</td><td>Identifies a busy station and proposes moving a qualified, available staff member from another station when minimum coverage can still be maintained.</td></tr>
+        <tr><td>Guardrail validator</td><td>Enforces workflow-defined dependencies, material readiness, staff eligibility, scheduled breaks, and minimum station coverage. For the APE sample, this includes vitals first and consultation last.</td></tr>
+        <tr><td>Reflection and telemetry</td><td>Records decisions, completion times, queue movement, and outcomes so each policy can be evaluated and its estimates revised.</td></tr>
+      </tbody>
+    </table>
+    <p class="callout"><strong>Agent boundary:</strong> the evaluated orchestrator is a model-backed agent that reads a structured workflow snapshot—including queue age, task readiness and dependencies, station workload, service-time estimates, staff qualifications, breaks, and minimum coverage—and proposes the next eligible task, a feasible staff move when needed, and a brief rationale through a constrained tool interface. Pydantic validates the proposal shape; deterministic guardrails validate the action before the simulator applies it. Staff moves require supervisor approval in the prototype. The model is called through LiteLLM as a client to a hosted provider; neither LiteLLM nor a model is self-hosted for the initial prototype.</p>
+  </section>
+
+<section>
+    <h2>Sample-case simulation inputs: APE</h2>
+    <p>The reusable orchestration design will be demonstrated with the APE workflow as its first sample case. The following are project-owner estimates or stated workflow assumptions, not verified records from the anonymized laboratory. Uncertain ranges will be varied in sensitivity runs.</p>
+    <table>
+      <thead><tr><th>Input</th><th>Initial value</th></tr></thead>
+      <tbody>
+        <tr><td>Operating days and hours</td><td>Monday–Saturday, 6 a.m.–5 p.m.; mostly walk-in arrivals</td></tr>
+        <tr><td>Weekday arrivals</td><td>3 APE visitors/hour from 6–7 a.m.; about 8/hour from 7–11 a.m.; 3–8/hour from 11 a.m.–5 p.m.</td></tr>
+        <tr><td>Saturday arrivals</td><td>8–15 visitors/hour from 6 a.m.–12 p.m.; 6–10/hour from 12–5 p.m.</td></tr>
+        <tr><td>Staff by station</td><td>Reception/registration 2; cashier 2; blood extraction 2; Lab 4; X-ray 1; Imaging/Cardio Diagnostics 1; Clinic 2; vitals/physical exam 2. Specimen drop-off is constrained by tray capacity rather than an assumed staff count.</td></tr>
+        <tr><td>Service times</td><td>Reception 10–15 min; cashier 5 min; vitals 5–10 min; blood extraction 5–10 min; specimen drop-off under 1 min (rounded up to 1 simulation minute); Lab 15–40 min; X-ray 5–10 min; Imaging/Cardio Diagnostics 10–15 min; Clinic 10–15 min.</td></tr>
+        <tr><td>Staff schedule</td><td>6 a.m.–5 p.m.; each person takes two staggered 1-hour breaks; at least one staff member remains available at every station; staff can cover more than one station through a configurable skill matrix. At closing, half of each station's staff, rounded up, continues until pending work is complete.</td></tr>
+        <tr><td>Specimen routing and readiness</td><td>Blood from extraction goes directly to the Lab for CBC processing. Urine and stool drop-offs fill a 30-specimen tray; staff deliver a full tray to the Lab in 1–3 minutes and an empty replacement is available immediately. At closing, send any partial tray using the same transfer time. If a sample is unavailable when needed, use a provisional 10–30 minute readiness delay.</td></tr>
+        <tr><td>Dependencies and result handling</td><td>Vitals first; other APE services in any order; Clinic consultation last. Results pending 1–2 business days, collected at reception, no notification.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+<section>
+    <h2>Method and evaluation</h2>
+    <ol>
+      <li><strong>Represent the workflow:</strong> define the process as a configurable workflow template, then instantiate a synthetic APE visit with reception, cashier, and dependent service tasks.</li>
+      <li><strong>Simulate time and capacity:</strong> generate weekday and Saturday arrivals; model service durations, sample-readiness delays, fixed staff counts, and staggered breaks.</li>
+      <li><strong>Run policy comparisons:</strong> compare FIFO, fixed-priority, a deterministic queue-aware policy, and the proposed agentic orchestration policy on identical generated arrivals, service-time samples, staffing, and random seeds. The queue-aware policy will use declared fixed weights for queue age, readiness, station workload, and task effort, without an LLM; this comparison helps distinguish the contribution of model-backed decisions from queue awareness alone.</li>
+      <li><strong>Repeat under uncertainty:</strong> test low, typical, and high demand/service-time scenarios with 30 simulation replications per scenario, using paired random seeds across policies. Treat 30 as the proposed initial replication count, subject to adviser review; document assumptions for unspecified specimen drop-off staffing and staff cross-training.</li>
+      <li><strong>Report outcomes:</strong> calculate mean and 95th-percentile waiting time by station, total visit completion time, tasks completed per day, station utilization, overtime minutes, end-of-day backlog, number of staff moves, and any minimum-coverage or dependency violations. Summarize results across replications and report uncertainty alongside the policy comparisons.</li>
+    </ol>
+    <p>Wait targets and priority weights will be declared as simulation parameters before testing. Results will be described as outcomes of the synthetic model, not predictions of performance at any specific laboratory.</p>
+  </section>
+
+<section>
+    <h2>Expected contribution and limitations</h2>
+    <p>The expected contribution is a transparent, configurable orchestration prototype for multi-step business workflows, plus a simulation study showing how queue age, task readiness, station capacity, and constrained cross-training can work together. The APE case will demonstrate and evaluate the design; further workflow templates and studies would be needed to assess performance in other business sectors.</p>
+    <p class="callout caution"><strong>Limitations:</strong> the APE workflow and parameters come from one project-owner account and rough estimates, not facility records or a formal time study. Staff eligibility, break placement, specimen drop-off staffing, and wait targets require synthetic assumptions. Results will not establish real-world performance, clinical benefit, or effectiveness across all business workflows.</p>
+  </section>
+
+<section>
+    <h2>Selected references</h2>
+    <ol>
+      <li>OneWayQueue. <a href="https://www.onewayqueue.ph/">Queue Management System Philippines</a>. Public product information page, accessed December 2026.</li>
+      <li>Advance IT Services. <a href="https://advanceitservices.ph/products/queuing-system">Queuing System</a>. Public product information page, accessed December 2026.</li>
+      <li>HashMicro. <a href="https://www.hashmicro.com/ph/blog/queue-management-system/">Queue Management System: How It Works, Types, and Benefits for Philippine Businesses</a>. Public guide, accessed December 2026.</li>
+      <li>Deehan, Niall. <a href="https://camunda.com/blog/2025/03/essential-agentic-patterns-ai-agents-bpmn/">“Essential Agentic Patterns for AI Agents in BPMN.”</a> Camunda blog, March 5, 2025.</li>
+      <li>World Health Organization. <a href="https://www.who.int/publications-detail-redirect/9789241548274">Laboratory Quality Management System: Handbook</a>. 2011.</li>
+      <li>Yu, H.-Y. E., et al. <a href="https://academic.oup.com/labmed/article/50/1/96/5047095">“Improving Laboratory Processes with Total Laboratory Automation.”</a> <em>Laboratory Medicine</em>, 50(1), 2019, pp. 96–102. DOI: 10.1093/labmed/lmy031.</li>
+      <li>van Brummelen, S. P. J., van Dijk, N. M., van den Hurk, K., and de Kort, W. L. <a href="https://research.utwente.nl/en/publications/waiting-time-based-staff-capacity-and-shift-planning-at-blood-col/">“Waiting Time-Based Staff Capacity and Shift Planning at Blood Collection Sites.”</a> <em>Health Systems</em>, 7(2), 2017, pp. 89–99. DOI: 10.1057/s41306-017-0032-9.</li>
+      <li>United Nations. <a href="https://unstats.un.org/sdgs/metadata/?Goal=3&amp;Target=3.8">SDG 3, Target 3.8: Universal health coverage and access to quality essential health services</a>; and <a href="https://www.un.org/sustainabledevelopment/health/">Goal 3 targets, including 3.c on the health workforce</a>.</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

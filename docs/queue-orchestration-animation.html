@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/docs.css">
+  <meta name="description" content="Abstract animated sample of tasks moving through a multidimensional queue and agentic orchestration loop.">
+  <title>Queue Orchestration — Animated Concept</title>
+  <style>
+    :root { --blue: #1265a3; --blue-soft: #eaf5ff; --violet: #7652bb; --violet-soft: #f2edff; --amber: #b66b00; --amber-soft: #fff4df; --teal: #087e78; }
+    .animation-main { max-width: 1180px; margin: 0 auto; padding: clamp(1rem, 4vw, 3rem); border: 0; border-radius: 0; background: transparent; }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: 1.5rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -.035em; line-height: 1.08; }
+    header p { max-width: 54ch; margin: .65rem 0 0; color: var(--muted); }
+    .controls { display: flex; gap: .6rem; flex-shrink: 0; }
+    button { border: 1px solid #b8cbd8; border-radius: .65rem; padding: .65rem .95rem; background: white; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { border-color: var(--blue); }
+    button:focus-visible { outline: 3px solid #72baf2; outline-offset: 2px; }
+    .board { padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--line); border-radius: 1.25rem; background: var(--paper); }
+    .section-label { display: flex; align-items: center; gap: .65rem; margin: .2rem 0 1rem; color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .section-label::after { height: 1px; flex: 1; background: var(--line); content: ""; }
+    .pipeline { display: grid; grid-template-columns: 1fr auto 1.15fr auto 1.45fr auto 1fr; align-items: center; gap: .6rem; }
+    .node { min-height: 124px; display: flex; flex-direction: column; justify-content: center; padding: 1rem; border: 1px solid var(--line); border-radius: .9rem; background: #fbfdff; }
+    .node h2 { margin: .15rem 0 .25rem; font-size: 1rem; }
+    .node p { margin: 0; color: var(--muted); font-size: .82rem; }
+    .node-icon { width: 2rem; height: 2rem; display: grid; place-items: center; margin-bottom: .45rem; border-radius: .65rem; background: var(--blue-soft); color: var(--blue); font-weight: 900; }
+    .arrow { color: #657f90; font-size: 1.55rem; font-weight: 800; }
+    .tiers { display: grid; gap: .45rem; }
+    .tier { display: flex; align-items: center; gap: .55rem; min-height: 34px; padding: .35rem .5rem; border-radius: .5rem; font-size: .77rem; font-weight: 750; }
+    .tier span:first-child { min-width: 4.7rem; }
+    .tier small { margin-left: auto; color: var(--muted); font-size: .75rem; font-weight: 650; }
+    .t0 { background: var(--blue-soft); color: #145b94; }
+    .t1 { background: var(--violet-soft); color: #62409e; }
+    .t2 { background: #eef3f6; color: #526577; }
+    .workers { display: grid; grid-template-columns: repeat(2, 1fr); gap: .4rem; margin-top: .55rem; }
+    .worker { padding: .4rem .3rem; border: 1px solid #d8e6ef; border-radius: .5rem; background: white; color: #3b566a; font-size: .75rem; text-align: center; }
+    .motion-lane { position: relative; height: 40px; margin: .55rem 0 .8rem; border-top: 2px dashed #d5e1e9; }
+    .task { position: absolute; top: -15px; left: 2%; width: 78px; padding: .26rem .45rem; border: 1px solid #a9d5f2; border-radius: 99px; background: #f2f9ff; color: #165b91; font-size: .75rem; font-weight: 800; text-align: center; animation: travel 8s linear infinite; }
+    .task.two { animation-delay: -2.7s; border-color: #d1bfef; background: #f8f5ff; color: #62409e; }
+    .task.three { animation-delay: -5.4s; border-color: #ebd09d; background: #fff9ec; color: #925800; }
+    @keyframes travel { 0% { left: 2%; opacity: .15; transform: scale(.86); } 8% { opacity: 1; } 80% { opacity: 1; } 98% { left: 91%; opacity: .9; transform: scale(1); } 100% { left: 91%; opacity: 0; } }
+    .orchestrator { margin-top: .4rem; padding: 1rem; border: 1px solid #9bd7d0; border-radius: 1rem; background: linear-gradient(135deg, #f0fbfa, #fbfefe); }
+    .orch-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
+    .orch-head h2 { margin: 0; font-size: 1.05rem; }
+    .status-label { display: inline-flex; align-items: center; padding: .3rem .55rem; border: 1px solid #b8ddd8; border-radius: .45rem; background: #f5fcfb; color: #12665f; font-size: .75rem; font-weight: 800; }
+    .loop { display: grid; grid-template-columns: 1fr auto 1.3fr auto 1fr auto 1fr; align-items: stretch; gap: .65rem; }
+    .step { min-height: 104px; padding: .85rem; border: 1px solid #cae4e1; border-radius: .75rem; background: white; }
+    .step strong { display: flex; align-items: center; gap: .45rem; margin-bottom: .35rem; font-size: .92rem; }
+    .step p { margin: 0; color: var(--muted); font-size: .76rem; }
+    .step .mark { color: var(--teal); font-size: 1.1rem; }
+    .recommend { display: inline-block; margin-top: .55rem; padding: .32rem .5rem; border: 1px solid #f0cf8e; border-radius: .45rem; background: var(--amber-soft); color: #7f4e00; font-size: .75rem; font-weight: 750; animation: recommend 8s ease-in-out infinite; }
+    @keyframes recommend { 0%, 20%, 100% { opacity: .6; } 33%, 78% { opacity: 1; box-shadow: 0 0 0 4px #ffcb6928; } }
+    .loop-arrow { align-self: center; color: #167970; font-size: 1.35rem; font-weight: 800; }
+    .human-note { margin: .75rem 0 0; color: #50756f; font-size: .75rem; }
+    footer { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; color: var(--muted); font-size: .76rem; }
+    .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+    @media (max-width: 850px) {
+      header { align-items: start; flex-direction: column; }
+      .pipeline { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); text-align: center; line-height: .8; }
+      .node { min-height: 100px; }
+      .loop { grid-template-columns: 1fr; }
+      .loop-arrow { transform: rotate(90deg); text-align: center; line-height: .8; }
+      .motion-lane { margin: .8rem 0; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="../TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="../TASK.html">Project brief</a>
+    <a href="capstone-proposal.html">Proposal</a>
+    <a href="../tasks/overview-plan.html">Work plan</a>
+  </div>
+</nav>
+
+<main class="doc-main animation-main">
+  <header>
+    <div>
+      <h1>How a queue orchestrator adapts</h1>
+      <p>An abstract, illustrative view of incoming work being classified, queued, assigned, and checked against operational constraints.</p>
+    </div>
+    <div class="controls" aria-label="Animation controls">
+      <button id="toggle" type="button" aria-pressed="false">Pause animation</button>
+      <button id="restart" type="button">Restart</button>
+    </div>
+  </header>
+
+  <section class="board" aria-label="Abstract queue orchestration animation">
+    <div class="section-label">Work moves through the system</div>
+    <div class="pipeline">
+      <article class="node">
+        <div class="node-icon" aria-hidden="true">IN</div>
+        <h2>Incoming work</h2>
+        <p>Requests arrive with different needs and deadlines.</p>
+      </article>
+      <div class="arrow" aria-hidden="true">→</div>
+      <article class="node">
+        <div class="node-icon" aria-hidden="true">◎</div>
+        <h2>Classify &amp; assess</h2>
+        <p>Estimate urgency, effort, readiness, and required skills.</p>
+      </article>
+      <div class="arrow" aria-hidden="true">→</div>
+      <article class="node">
+        <div class="node-icon" aria-hidden="true">Q</div>
+        <h2>Priority tiers</h2>
+        <div class="tiers" aria-label="Three illustrative queue tiers">
+          <div class="tier t0"><span>Tier 0</span> Immediate <small>time-sensitive</small></div>
+          <div class="tier t1"><span>Tier 1</span> Complex <small>multi-step</small></div>
+          <div class="tier t2"><span>Tier 2</span> Flexible <small>can wait</small></div>
+        </div>
+      </article>
+      <div class="arrow" aria-hidden="true">→</div>
+      <article class="node">
+        <div class="node-icon" aria-hidden="true">↗</div>
+        <h2>Eligible stations</h2>
+        <p>Work is sent only where prerequisites and skills match.</p>
+        <div class="workers"><div class="worker">Station A</div><div class="worker">Station B</div></div>
+      </article>
+    </div>
+    <div class="motion-lane" aria-label="Animated task tokens traveling toward eligible stations">
+      <span class="task">Task 014</span><span class="task two">Task 027</span><span class="task three">Task 031</span>
+    </div>
+
+    <section class="orchestrator" aria-label="Orchestrator feedback loop">
+      <div class="orch-head"><h2>Orchestrator feedback loop</h2><span class="status-label">Illustrative control loop</span></div>
+      <div class="loop">
+        <article class="step"><strong><span class="mark" aria-hidden="true">◉</span>Observe</strong><p>Queue age, workload, capacity, readiness, and wait targets.</p></article>
+        <div class="loop-arrow" aria-hidden="true">→</div>
+        <article class="step"><strong><span class="mark" aria-hidden="true">◇</span>Recommend</strong><p>Select eligible work or identify a safe staffing option.</p><span class="recommend">Possible staff move · review needed</span></article>
+        <div class="loop-arrow" aria-hidden="true">→</div>
+        <article class="step"><strong><span class="mark" aria-hidden="true">✓</span>Validate</strong><p>Check dependencies, qualifications, breaks, and minimum coverage.</p></article>
+        <div class="loop-arrow" aria-hidden="true">→</div>
+        <article class="step"><strong><span class="mark" aria-hidden="true">↻</span>Update</strong><p>Record completion and timing, then refresh the queue state.</p></article>
+      </div>
+      <p class="human-note">A staff move is a recommendation for supervisor review; the orchestrator does not directly reassign real staff.</p>
+    </section>
+  </section>
+  <footer><span>Concept sample · Generic multi-step workflow · Synthetic illustration</span><span>Animation can be paused; reduced-motion preferences are respected.</span></footer>
+</main>
+<script>
+  const body = document.body;
+  const toggle = document.querySelector('#toggle');
+  document.querySelector('#toggle').addEventListener('click', () => {
+    const paused = body.classList.toggle('paused');
+    toggle.textContent = paused ? 'Resume animation' : 'Pause animation';
+    toggle.setAttribute('aria-pressed', String(paused));
+  });
+  document.querySelector('#restart').addEventListener('click', () => {
+    body.classList.remove('paused');
+    toggle.textContent = 'Pause animation';
+    toggle.setAttribute('aria-pressed', 'false');
+    document.querySelectorAll('.task, .recommend').forEach((item) => {
+      item.style.animation = 'none';
+      void item.offsetWidth;
+      item.style.animation = '';
+    });
+  });
+</script>
+</body>
+</html>

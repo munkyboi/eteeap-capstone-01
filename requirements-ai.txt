@@ -1,0 +1,4 @@
+# Optional AI advisor dependencies. Run the server with Python 3.10 or newer.
+# LiteLLM SDK and Pydantic are imported only when the advisor is enabled.
+litellm>=1.110.4,<2
+pydantic>=2,<3

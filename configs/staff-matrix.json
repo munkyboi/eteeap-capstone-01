@@ -1,0 +1,33 @@
+{
+  "source": "https://docs.google.com/spreadsheets/d/1eFbQTVm5lZ4VcCHgCe30GNiF5YBgsmww5I-gGcHz65U/edit?gid=424131097#gid=424131097",
+  "shift_start": "06:00",
+  "shift_end": "17:00",
+  "break_policy": {
+    "breaks_per_staff": 1,
+    "duration_minutes": 60,
+    "window_start": "10:00",
+    "window_end": "14:00",
+    "maximum_concurrent_per_group": 1,
+    "randomized_daily_schedule": true
+  },
+  "staff": [
+    {"id":"REG-01","home_station_id":"reception","break_group":"reception","qualified_station_ids":["reception"]},
+    {"id":"REG-02","home_station_id":"reception","break_group":"reception","qualified_station_ids":["reception"]},
+    {"id":"CASH-01","home_station_id":"cashier","break_group":"cashier","qualified_station_ids":["cashier"]},
+    {"id":"CASH-02","home_station_id":"cashier","break_group":"cashier","qualified_station_ids":["cashier"]},
+    {"id":"BEX-01","home_station_id":"blood_extraction","break_group":"blood_extraction","qualified_station_ids":["blood_extraction","lab","vitals"]},
+    {"id":"BEX-02","home_station_id":"blood_extraction","break_group":"blood_extraction","qualified_station_ids":["blood_extraction","lab","vitals"]},
+    {"id":"LAB-01","home_station_id":"lab","break_group":"lab","qualified_station_ids":["lab","blood_extraction","vitals"]},
+    {"id":"LAB-02","home_station_id":"lab","break_group":"lab","qualified_station_ids":["lab","blood_extraction","vitals"]},
+    {"id":"LAB-03","home_station_id":"lab","break_group":"lab","qualified_station_ids":["lab","blood_extraction","vitals"]},
+    {"id":"LAB-04","home_station_id":"lab","break_group":"lab","qualified_station_ids":["lab","blood_extraction","vitals"]},
+    {"id":"RAD-01","home_station_id":"radiology","break_group":"radiology_imaging","qualified_station_ids":["radiology","imaging_ecg","imaging_ultrasound","vitals"]},
+    {"id":"ECG-01","home_station_id":"imaging_ecg","break_group":"radiology_imaging","qualified_station_ids":["radiology","imaging_ecg","imaging_ultrasound","vitals"]},
+    {"id":"US-01","home_station_id":"imaging_ultrasound","break_group":"radiology_imaging","qualified_station_ids":["radiology","imaging_ecg","imaging_ultrasound","vitals"]},
+    {"id":"CLIN-01","home_station_id":"clinic","break_group":"clinic","qualified_station_ids":["clinic"]},
+    {"id":"CLIN-02","home_station_id":"clinic","break_group":"clinic","qualified_station_ids":["clinic"]},
+    {"id":"VIT-01","home_station_id":"vitals","break_group":"vitals","qualified_station_ids":["vitals"]},
+    {"id":"VIT-02","home_station_id":"vitals","break_group":"vitals","qualified_station_ids":["vitals"]},
+    {"id":"VIT-03","home_station_id":"vitals","break_group":"vitals","qualified_station_ids":["vitals"]}
+  ]
+}

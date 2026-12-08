@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/docs.css">
+  <title>Core Data Model</title>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="../TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="../TASK.html">Project brief</a>
+    <a href="capstone-proposal.html">Proposal</a>
+    <a href="../tasks/overview-plan.html">Work plan</a>
+  </div>
+</nav>
+<main class="doc-main">
+  <h1>Core Data Model</h1>
+  <p class="back-link"><a href="../tasks/02-build-the-lean-program.html">← Back to Task 2</a></p>
+  <p>This model represents synthetic visits and operational work as the simulation moves through stations. It is the orchestrator's internal workflow state, not a workflow designer or patient-record system.</p>
+
+  <h2>Entities</h2>
+  <table>
+    <thead><tr><th>Entity</th><th>Purpose and key fields</th></tr></thead>
+    <tbody>
+      <tr><td><code>Visit</code></td><td>One synthetic service encounter. Stores a generated visit ID, visit variant, arrival mode and time, task IDs, optional booking ID, queue ticket references, and overall status. It stores no visitor name, patient number, clinical note, or test result.</td></tr>
+      <tr><td><code>Booking</code></td><td>An optional reservation with generated booking and visit IDs, a visit variant, scheduled time, and status. Walk-ins do not need a booking record.</td></tr>
+      <tr><td><code>WorkflowTemplate</code></td><td>A visit-variant definition containing service-step definitions. Each template step has a required station, estimated service-time range, prerequisite step IDs, optional material-readiness requirement, and a place to record provisional assumptions.</td></tr>
+      <tr><td><code>ServiceTask</code></td><td>A concrete instance of one workflow step for one visit. Stores its station, prerequisite task IDs, estimated service range, material-readiness and lifecycle timestamps, and current task state.</td></tr>
+      <tr><td><code>Station</code></td><td>A service location with configured staff count and minimum coverage. Initial capacity values are scenario inputs; an operating station must retain at least one staff member.</td></tr>
+      <tr><td><code>StaffMember</code></td><td>A synthetic staff profile with a home station, qualified station IDs, current assignment, shift window, and scheduled breaks. Qualification data will be configurable because cross-training details are not yet known.</td></tr>
+      <tr><td><code>ServiceTimeRange</code></td><td>Minimum and maximum estimated service minutes for a task. A simulation run samples one duration from the range and records the actual simulated duration.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Task lifecycle</h2>
+  <table>
+    <thead><tr><th>State</th><th>Meaning</th><th>Next valid state</th></tr></thead>
+    <tbody>
+      <tr><td>Blocked</td><td>A prerequisite or required material is not ready.</td><td>Ready</td></tr>
+      <tr><td>Ready</td><td>Prerequisites are complete; the task can enter its station queue.</td><td>Queued</td></tr>
+      <tr><td>Queued</td><td>The visitor is physically waiting at the required station.</td><td>In service</td></tr>
+      <tr><td>In service</td><td>A staff member is performing the task.</td><td>Completed</td></tr>
+      <tr><td>Completed</td><td>The service step has finished. Dependents may become ready.</td><td>Terminal</td></tr>
+      <tr><td>Cancelled</td><td>The task will not be performed.</td><td>Terminal</td></tr>
+    </tbody>
+  </table>
+  <p>Station queues are derived from tasks in the <code>queued</code> state, grouped by station and ordered by enqueue time. The queue count is not stored separately, which prevents task state and queue totals from drifting apart.</p>
+
+  <h2>Workflow and resource constraints</h2>
+  <ul>
+    <li>Workflow templates hold step dependencies; each visit receives task instances with dependencies linked by task ID.</li>
+    <li>Dependency graphs must reference known steps and contain no cycles.</li>
+    <li>For the initial APE template, vitals precede other required services, those services can follow in any order, and the clinic consultation depends on their completion.</li>
+    <li>A visitor can be physically queued at one station at a time in the initial simulation. This matches the mixed-load snapshot definition.</li>
+    <li>Staff skills, shifts, and breaks are represented separately from station counts so future staffing recommendations can check eligibility and minimum coverage.</li>
+    <li>The specimen task starts its provisional 10–30 minute readiness delay only when it becomes otherwise eligible for drop-off. Drop-off itself takes less than one minute and is represented as one minute because the simulation advances in whole-minute steps.</li>
+    <li>APE blood samples move directly from blood extraction to the Lab's CBC-processing queue. Urine and stool drop-offs alone use a 30-specimen tray; a full tray is transported to the Lab in 1–3 minutes and replaced immediately. Its batch-processing tasks become eligible when the transfer reaches the Lab.</li>
+    <li>At closing, new arrivals stop. If visits still have unfinished work, services already in progress are allowed to finish and subsequent station dispatch uses half of each station's configured staff, rounded up, until pending workflow tasks finish. A partial urine/stool tray is sent at closing; actual overtime is measured from the configured close time to final task completion.</li>
+    <li>Queue urgency scores and agent recommendations are intentionally not fields on these entities; Task 3 will calculate those from current workflow and station state.</li>
+  </ul>
+
+  <h2>Implementation</h2>
+  <p>The initial Python implementation uses standard-library dataclasses and enums to keep the program dependency-free. See <a href="../src/capstone/models.py">models.py</a>. Pydantic may be used at a future model/API boundary if structured model output is enabled.</p>
+</main>
+</body>
+</html>

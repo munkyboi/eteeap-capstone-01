@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/docs.css">
+  <title>2. Build the Lean Program</title>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="../TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="../TASK.html">Project brief</a>
+    <a href="../docs/capstone-proposal.html">Proposal</a>
+    <a href="overview-plan.html">Work plan</a>
+  </div>
+</nav>
+<main class="doc-main">
+  <h1>2. Build the Lean Program</h1>
+  <p class="back-link"><a href="overview-plan.html">← Back to overview plan</a></p>
+  <p>Build only the program needed to represent a visit, maintain station queues, and demonstrate workflow progress. The agentic decisions are added in Task 3.</p>
+
+  <h2>Implementation steps</h2>
+  <ol>
+    <li><strong>Define core data.</strong> Represent visits, optional bookings, workflow templates, service tasks, stations, staff qualifications, service-time ranges, and task states. <a href="../docs/core-data-model.html">Read the model specification</a> and <a href="../src/capstone/models.py">view the Python models</a>.</li>
+    <li><strong>Configure the APE workflow.</strong> Use 3–10 minutes for reception registration and 3–5 minutes for payment. Then make vitals and the other required APE services eligible in any order; vitals are not a prerequisite. Keep the clinic consultation last. Model vitals' 5–15 minute process separately from its staffed service time, in the background without station occupancy or overtime.</li>
+    <li><strong>Support intake and booking.</strong> Create manual walk-ins and bookings with generated IDs and queue-ticket references. Add an optional synthetic arrival stream that samples hourly rates from the configured weekday or Saturday profile and creates walk-ins during operating hours. Avoid collecting personal or clinical information.</li>
+    <li><strong>Track tasks and station queues.</strong> Move each task through blocked, ready, queued, in-service, and completed states. Derive physical queue views from queued tasks; keep each visitor at one physical station queue at a time. After payment, make the independent APE services eligible and choose the next station using relative queue pressure, with seeded random tie-breaking. Do not impose a fixed order among vitals, specimen drop-off, blood extraction, X-ray, ECG, and ultrasound; keep clinic consultation last after all required staffed services.</li>
+    <li><strong>Advance the simulation.</strong> Apply fixed station staffing and sampled service durations so visits progress through the workflow. Let the user set the simulated start date and time, end date, and operating hours (Monday–Saturday by default, 6:00 a.m.–5:00 p.m.). New arrivals and service starts are limited to the configured operating window.</li>
+    <li><strong>Show a minimal local view.</strong> Display current visits, station queues, task states, and basic intake/booking controls. Include the simulation clock, start/pause control, a 1×–10× playback-speed slider, and an estimated finish-time range for active visits. When synthetic arrivals are enabled, state that the estimate covers current visits and excludes future arrivals and bookings; use minimum-to-maximum service-time bounds.</li>
+  </ol>
+
+  <h2>Task 2 completion criteria</h2>
+  <ul>
+    <li>A synthetic APE walk-in or booking can be created without personal or clinical data.</li>
+    <li>With synthetic arrivals enabled, visitors arrive during operating hours according to the weekday or Saturday rate bands; the same seed and profile produce a repeatable arrival stream.</li>
+    <li>Its tasks follow the configured APE dependencies and appear in the correct station queue when eligible.</li>
+    <li>Station queue counts and task states update as simulated services start and finish.</li>
+    <li>At closing, new arrivals stop. If tasks remain, half of each station's workforce (rounded up) continues in overtime until pending work is complete; the simulation clock turns red and records overtime minutes. Services already in progress are allowed to finish, while new dispatches use the reduced staffing. A partly filled urine/stool tray is sent to the Lab at closing so its work can finish.</li>
+    <li>The simulation can be configured with a start date/time, end date, and operating hours; playback continues beyond closing only when pending work requires overtime.</li>
+    <li>The current active queue shows a finish-time range and projected overtime with their assumptions visible; completed simulations retain the actual overtime duration.</li>
+    <li>The local view makes the workflow and queue state visible without implementing a full laboratory application.</li>
+  </ul>
+  <h2>Run the current demo</h2>
+  <p>From the project directory, run <code>PYTHONPATH=src python3 -m capstone.app</code>, then open <code>http://127.0.0.1:8000/</code>. The demo is in-memory; resetting or stopping the process clears its visits and bookings.</p>
+  <p class="callout"><strong>Closing-time assumption:</strong> new arrivals stop at closing. If visits still have work in progress, half the staff capacity at each station, rounded up, stays on duty until all pending tasks finish. The clock is marked red during overtime and the simulation reports elapsed overtime. A partial urine/stool tray is transferred at closing; any remaining samples are batched when collection work finishes.</p>
+  <p class="callout"><strong>Scope boundary:</strong> start with the APE workflow. The mixed-variant peak scenario is documented separately; its dengue and à-la-carte paths remain explicit simulation assumptions until defined.</p>
+  <p class="callout"><strong>Distinct Lab routes:</strong> urine and stool samples may be collected at home and dropped off at the facility. Drop-off takes less than a minute and is rounded up to one simulation minute. The 30-specimen tray fills from drop-offs; staff send it to the Lab for batch analysis in 1–3 minutes, and an empty replacement is available immediately. At closing, any partial tray is also sent so its work can finish in overtime. For this APE sample, it assumes each visit contributes two specimens (one urine and one stool). Blood drawn at the extraction station goes directly to the Lab for CBC processing and bypasses this tray.</p>
+  <p class="small">The current baseline keeps station staff counts fixed while time advances. Break-aware availability, cross-station staff moves, queue scoring, and agent recommendations belong to Task 3.</p>
+</main>
+</body>
+</html>

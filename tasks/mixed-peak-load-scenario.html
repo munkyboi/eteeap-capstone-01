@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../assets/docs.css">
+  <title>Mixed-Variant Peak-Load Scenario</title>
+</head>
+<body>
+<nav class="site-nav" aria-label="Project navigation">
+  <a class="brand" href="../TASK.html">Capstone project</a>
+  <div class="nav-links">
+    <a href="../TASK.html">Project brief</a>
+    <a href="../docs/capstone-proposal.html">Proposal</a>
+    <a href="overview-plan.html">Work plan</a>
+  </div>
+</nav>
+
+<main class="doc-main">
+  <h1>Mixed-Variant Peak-Load Scenario</h1>
+  <p class="back-link"><a href="04-compare-policies.html">← Back to policy comparison task</a></p>
+  <p>This is a synthetic stress scenario for studying station queue optimization under mixed demand. It supplements the APE workflow case; it does not represent measured facility data.</p>
+
+  <h2>Peak arrivals</h2>
+  <p>Run low, middle, and high arrival-rate cases of 10, 15, and 20 visitors per hour. Use the corrected snapshot mix as the assumed arrival distribution: 39 APE visitors (78%), 5 dengue-test visitors (10%), and 6 à-la-carte visitors (12%) out of every 50. Generate visitor types probabilistically at those proportions rather than forcing fractional counts within each hour.</p>
+
+  <h2>Starting queue snapshot</h2>
+  <p>The 50 visitors below are each physically waiting at one station in this synthetic starting snapshot.</p>
+  <table>
+    <thead><tr><th>Station</th><th>Waiting</th><th>Assumed visit types</th><th>Initial staff</th><th>Typical service time</th></tr></thead>
+    <tbody>
+      <tr><td>Vitals</td><td>16</td><td>16 APE</td><td>2</td><td>5–10 minutes</td></tr>
+      <tr><td>Clinic</td><td>9</td><td>7 APE, 2 à-la-carte</td><td>2</td><td>10–15 minutes</td></tr>
+      <tr><td>Radiology</td><td>5</td><td>4 APE, 1 à-la-carte</td><td>1</td><td>5–10 minutes</td></tr>
+      <tr><td>Extraction</td><td>15</td><td>8 APE, 5 dengue, 2 à-la-carte</td><td>2</td><td>5–10 minutes</td></tr>
+      <tr><td>Imaging</td><td>5</td><td>4 APE, 1 à-la-carte</td><td>1</td><td>10–15 minutes</td></tr>
+      <tr><th>Total</th><th>50</th><th>39 APE, 5 dengue, 6 à-la-carte</th><td colspan="2">Queue counts are a point-in-time snapshot.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Interpretation and modeling boundaries</h2>
+  <ul>
+    <li>Each current visitor is counted in one physical waiting queue, so the row totals are unique visitors rather than overlapping workflow tasks.</li>
+    <li>Use each visitor's variant and current station as the starting workflow state. For APE, after payment let vitals and other required services proceed in any order; keep clinic consultation last.</li>
+    <li>The dengue and à-la-carte queue assignments above define the starting snapshot only. Their complete future workflow paths and service requirements remain configurable synthetic assumptions where not already specified.</li>
+    <li>Initial queues for reception, cashier, lab, specimen drop-off, and work already in service were not provided. Do not treat those states as observed data; define them as explicit simulation inputs if the scenario includes them.</li>
+    <li>The orchestrator should estimate station pressure from waiting work, service-time ranges, available qualified staff, readiness, and workflow eligibility. Staff moves must preserve at least one staff member at every station and require supervisor review.</li>
+    <li>Report results as simulated outcomes. Do not interpret operational queue priority as clinical triage.</li>
+  </ul>
+  <p class="note">Suggested policy comparison: FIFO, fixed priority, a deterministic queue-aware policy, and the model-backed orchestrator, all using the same generated arrivals and workload conditions.</p>
+</main>
+</body>
+</html>
